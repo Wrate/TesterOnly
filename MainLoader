@@ -1,0 +1,318 @@
+local player = game.Players.LocalPlayer
+local gui = Instance.new("ScreenGui", player:WaitForChild("PlayerGui"))
+gui.IgnoreGuiInset = true
+
+-- CARD UI
+local frame = Instance.new("Frame", gui)
+frame.Size = UDim2.new(0, 360, 0, 220)
+frame.Position = UDim2.new(0.5, -180, 0.5, -110)
+frame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+frame.BackgroundTransparency = 0.2
+frame.BorderSizePixel = 0
+frame.ZIndex = 50
+frame.ClipsDescendants = true
+Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 16)
+
+-- TITLE
+local title = Instance.new("TextLabel", frame)
+title.Size = UDim2.new(1, 0, 0, 40)
+title.Position = UDim2.new(0, 0, 0, 8)
+title.BackgroundTransparency = 1
+title.Font = Enum.Font.GothamBold
+title.Text = "LanHub : Entrenched V2 — Update Log"
+title.TextSize = 16
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.ZIndex = 51
+
+-- CONTENT
+local content = Instance.new("TextLabel", frame)
+content.Size = UDim2.new(1, -20, 1, -60)
+content.Position = UDim2.new(0, 10, 0, 50)
+content.BackgroundTransparency = 1
+content.Font = Enum.Font.Gotham
+content.TextSize = 13
+content.TextColor3 = Color3.fromRGB(230, 230, 230)
+content.TextWrapped = true
+content.TextYAlignment = Enum.TextYAlignment.Top
+content.ZIndex = 51
+content.Text = [[
++ Added "Boost Your FPS" toggle (finally, no more potato lag 💀)
++ ESP now actually checks teams (no more red outlines on friends lmao)
+- Removed random debug spam (you’re welcome)
++ Improved blur transition (cinematic af 🎬)
+Update: October 6th, 2025 — Monday
+]]
+
+-- ANIMATION
+frame.Size = UDim2.new(0, 0, 0, 0)
+frame.Position = UDim2.new(0.5, 0, 0.5, 0)
+frame.Visible = true
+
+-- grow animation
+game:GetService("TweenService"):Create(frame, TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+	Size = UDim2.new(0, 360, 0, 220),
+	Position = UDim2.new(0.5, -180, 0.5, -110)
+}):Play()
+
+task.wait(3)
+
+-- shrink + move down animation
+local tween = game:GetService("TweenService"):Create(frame, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut), {
+	Size = UDim2.new(0, 280, 0, 100),
+	Position = UDim2.new(0.5, -140, 1, 40),
+	BackgroundTransparency = 0.8
+})
+tween:Play()
+tween.Completed:Wait()
+
+frame:Destroy()
+gui:Destroy()
+
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local Lighting = game:GetService("Lighting")
+local LocalPlayer = Players.LocalPlayer
+
+-- ========== BLUR ==========
+local blur = Lighting:FindFirstChild("LanHubBlur") or Instance.new("BlurEffect")
+blur.Name = "LanHubBlur"
+blur.Size = 0
+blur.Parent = Lighting
+local function setBlur(on) blur.Size = on and 18 or 0 end
+
+-- ========== GUI ==========
+local gui = Instance.new("ScreenGui", LocalPlayer:WaitForChild("PlayerGui"))
+gui.Name = "LanHub_EntrenchedV2"
+gui.ResetOnSpawn = false
+
+local main = Instance.new("Frame", gui)
+main.Size = UDim2.new(0, 320, 0, 220)
+main.Position = UDim2.new(1, -340, 0.5, -110)
+main.BackgroundColor3 = Color3.fromRGB(18, 18, 18)
+main.BackgroundTransparency = 0.12
+main.BorderSizePixel = 0
+main.Active = true
+main.Draggable = true
+Instance.new("UICorner", main).CornerRadius = UDim.new(0, 14)
+
+local title = Instance.new("TextLabel", main)
+title.Size = UDim2.new(1, -20, 0, 34)
+title.Position = UDim2.new(0, 10, 0, 8)
+title.BackgroundTransparency = 1
+title.Text = "LanHub : Entrenched V2"
+title.Font = Enum.Font.GothamBold
+title.TextSize = 16
+title.TextColor3 = Color3.fromRGB(209, 209, 209)
+title.TextXAlignment = Enum.TextXAlignment.Left
+
+local status = Instance.new("TextLabel", main)
+status.Size = UDim2.new(1, -20, 0, 16)
+status.Position = UDim2.new(0, 10, 0, 42)
+status.BackgroundTransparency = 1
+status.Text = "Status: Idle"
+status.Font = Enum.Font.Gotham
+status.TextSize = 12
+status.TextColor3 = Color3.fromRGB(209, 209, 209)
+status.TextXAlignment = Enum.TextXAlignment.Left
+
+-- ========== NOTIFY ==========
+local function notify(text, dur)
+	dur = dur or 2
+	local n = Instance.new("TextLabel", gui)
+	n.Size = UDim2.new(0, 300, 0, 40)
+	n.Position = UDim2.new(0.5, -150, 0.14, 0)
+	n.BackgroundColor3 = Color3.fromRGB(26, 26, 26)
+	n.TextColor3 = Color3.fromRGB(235, 235, 235)
+	n.Font = Enum.Font.Gotham
+	n.TextSize = 14
+	n.Text = text
+	n.ZIndex = 999
+	n.BorderSizePixel = 0
+	n.BackgroundTransparency = 0.2
+	Instance.new("UICorner", n).CornerRadius = UDim.new(0, 10)
+	task.wait(dur)
+	n:Destroy()
+end
+
+-- ========== BUTTON MAKER ==========
+local function makeButton(parent, txt, y)
+	local b = Instance.new("TextButton", parent)
+	b.Size = UDim2.new(1, -20, 0, 36)
+	b.Position = UDim2.new(0, 10, 0, y)
+	b.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+	b.TextColor3 = Color3.fromRGB(240, 240, 240)
+	b.Font = Enum.Font.Gotham
+	b.TextSize = 14
+	b.Text = txt
+	b.ZIndex = 11
+	Instance.new("UICorner", b).CornerRadius = UDim.new(0, 10)
+	return b
+end
+
+-- ========== AIMBOT ==========
+local aimbotEnabled = false
+local aimbotBtn = makeButton(main, "Aimbot — OFF", 64)
+local AIMBOT_GITHUB = "https://raw.githubusercontent.com/DanielHubll/DanielHubll/refs/heads/main/Aimbot%20Mobile"
+
+aimbotBtn.MouseButton1Click:Connect(function()
+	if not aimbotEnabled then
+		status.Text = "Status: Loading Aimbot..."
+		local ok, res = pcall(function()
+			return game:HttpGet(AIMBOT_GITHUB)
+		end)
+		if ok and res and #res > 50 then
+			local f = loadstring(res)
+			if f then
+				pcall(f)
+				aimbotEnabled = true
+				aimbotBtn.BackgroundColor3 = Color3.fromRGB(0, 160, 90)
+				aimbotBtn.Text = "Aimbot — ON"
+				status.Text = "Status: Aimbot Active"
+				notify("Aimbot loaded!", 2)
+			end
+		else
+			notify("Failed to load aimbot!", 2)
+		end
+	else
+		aimbotEnabled = false
+		aimbotBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+		aimbotBtn.Text = "Aimbot — OFF"
+		status.Text = "Status: Idle"
+		notify("Aimbot turned off.", 2)
+	end
+end)
+
+-- ========== ESP ==========
+local espEnabled = false
+local espBtn = makeButton(main, "ESP Highlight — OFF", 108)
+local espFolder = Instance.new("Folder", workspace)
+espFolder.Name = "LanHub_ESPs"
+
+local function clearESP()
+	for _, v in ipairs(espFolder:GetChildren()) do v:Destroy() end
+end
+
+local function createESP(plr)
+	if plr == LocalPlayer then return end
+	if LocalPlayer.Team and plr.Team == LocalPlayer.Team then return end
+	local char = plr.Character or plr.CharacterAdded:Wait()
+	local highlight = Instance.new("Highlight")
+	highlight.FillColor = Color3.fromRGB(255, 0, 0)
+	highlight.OutlineColor = Color3.fromRGB(255, 0, 0)
+	highlight.Adornee = char
+	highlight.Parent = espFolder
+end
+
+espBtn.MouseButton1Click:Connect(function()
+	espEnabled = not espEnabled
+	if espEnabled then
+		status.Text = "Status: ESP Active"
+		espBtn.BackgroundColor3 = Color3.fromRGB(200, 40, 40)
+		espBtn.Text = "ESP Highlight — ON"
+		clearESP()
+		for _, plr in ipairs(Players:GetPlayers()) do
+			if plr ~= LocalPlayer then createESP(plr) end
+		end
+		notify("ESP Enabled", 2)
+	else
+		status.Text = "Status: Idle"
+		espBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+		espBtn.Text = "ESP Highlight — OFF"
+		clearESP()
+		notify("ESP Disabled", 2)
+	end
+end)
+
+-- ========== BOOST YOUR FPS ==========
+local function removeTextures()
+	for _, v in pairs(workspace:GetDescendants()) do
+		if v:IsA("Decal") or v:IsA("Texture") then
+			v:Destroy()
+		elseif v:IsA("MeshPart") or v:IsA("Part") then
+			v.Material = Enum.Material.SmoothPlastic
+			v.Color = Color3.new(0.3,0.3,0.3)
+		end
+	end
+end
+
+local function optimizeLevel()
+	settings().Rendering.QualityLevel = Enum.QualityLevel.Level01
+	settings().Rendering.MeshPartDetailLevel = Enum.MeshPartDetailLevel.Low
+	settings().Rendering.ReloadAssets = false
+	local lighting = game:GetService("Lighting")
+	lighting.GlobalShadows = false
+	lighting.FogEnd = math.huge
+end
+
+local function turboV2()
+	removeTextures()
+	optimizeLevel()
+	workspace.Terrain.WaterWaveSize = 0
+	workspace.Terrain.WaterTransparency = 1
+	workspace.Terrain.WaterReflectance = 0
+	workspace.Terrain.WaterWaveSpeed = 0
+end
+
+local function restore()
+	local lighting = game:GetService("Lighting")
+	lighting.GlobalShadows = true
+	lighting.FogEnd = 1000
+	settings().Rendering.QualityLevel = Enum.QualityLevel.Automatic
+	settings().Rendering.MeshPartDetailLevel = Enum.MeshPartDetailLevel.Automatic
+	settings().Rendering.ReloadAssets = true
+	workspace.Terrain.WaterWaveSize = 0.1
+	workspace.Terrain.WaterTransparency = 0.5
+	workspace.Terrain.WaterReflectance = 0.05
+	workspace.Terrain.WaterWaveSpeed = 10
+end
+
+local fpsBoostEnabled = false
+local fpsBtn = makeButton(main, "Boost Your FPS — OFF", 152)
+fpsBtn.MouseButton1Click:Connect(function()
+	fpsBoostEnabled = not fpsBoostEnabled
+	if fpsBoostEnabled then
+		fpsBtn.BackgroundColor3 = Color3.fromRGB(0, 160, 90)
+		fpsBtn.Text = "Boost Your FPS — ON"
+		turboV2()
+		notify("FPS Boost Activated", 2)
+	else
+		fpsBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+		fpsBtn.Text = "Boost Your FPS — OFF"
+		restore()
+		notify("FPS Restored", 2)
+	end
+end)
+
+-- ========== HIDE / SHOW ==========
+local hideBtn = Instance.new("TextButton", gui)
+hideBtn.Size = UDim2.new(0, 44, 0, 44)
+hideBtn.Position = UDim2.new(0.5, -22, 0.5, -22)
+hideBtn.BackgroundColor3 = Color3.fromRGB(36, 36, 36)
+hideBtn.Text = "+"
+hideBtn.Font = Enum.Font.GothamBold
+hideBtn.TextSize = 28
+hideBtn.TextColor3 = Color3.fromRGB(240, 240, 240)
+hideBtn.ZIndex = 50
+hideBtn.Draggable = true
+Instance.new("UICorner", hideBtn).CornerRadius = UDim.new(1, 0)
+
+local function toggleMain()
+	main.Visible = not main.Visible
+	setBlur(main.Visible)
+end
+hideBtn.MouseButton1Click:Connect(toggleMain)
+
+-- ========== KEYBINDS ==========
+UserInputService.InputBegan:Connect(function(input, gp)
+	if gp then return end
+	if input.KeyCode == Enum.KeyCode.O then
+		espBtn:Activate()
+	elseif input.KeyCode == Enum.KeyCode.L then
+		toggleMain()
+	end
+end)
+
+-- Load
+setBlur(true)
+notify("LanHub : Entrenched V2 Loaded.", 3)
+print("[LanHub Entrenched V2] Loaded.")
